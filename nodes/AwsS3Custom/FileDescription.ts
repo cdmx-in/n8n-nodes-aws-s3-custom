@@ -94,7 +94,9 @@ export const fileFields: INodeProperties[] = [
 				operation: ['copy'],
 			},
 		},
-		default: {}
+		default: {},
+		// n8n iterates `options` when a workflow stores this collection, so it must exist
+		options: [],
 	},
 	/* -------------------------------------------------------------------------- */
 	/*                                file:move                                   */

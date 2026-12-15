@@ -118,8 +118,11 @@ describe('move / delete', () => {
 describe('folders', () => {
 	test('awsCreateFolder puts the marker object when the folder is absent', async () => {
 		mockSend.mockRejectedValueOnce(notFound()).mockResolvedValue({});
-		await awsCreateFolder(context, 'b', 'f', 'a', 's', 'r', '', 'aws');
+		const res = await awsCreateFolder(context, 'b', 'f', 'a', 's', 'r', '', 'aws');
 		expect(sent().map((c) => c.name)).toEqual(['HeadObjectCommand', 'PutObjectCommand']);
+		// same key shape as awsDeleteFolder ("f/"), not "b/f/" nested under the bucket name
+		expect(sent().map((c) => c.input.Key)).toEqual(['f/', 'f/']);
+		expect(res).toEqual({ success: true });
 	});
 
 	test('awsCreateFolder refuses to overwrite an existing folder', async () => {

@@ -64,7 +64,7 @@ All operations work on the **File** resource.
 
 | Operation | Icon | What it does | Main inputs |
 |---|:---:|---|---|
-| **Upload** | ⬆️ | Upload binary data or text as an object (multipart upload) | Bucket Name, File Name, Binary data toggle, *Input Binary Field* (default `data`) or *File Content* |
+| **Upload** | ⬆️ | Upload binary data or text as an object (multipart upload). Binary uploads keep the file's mime type as the object `Content-Type`; optional **Tags** are applied to the object | Bucket Name, File Name, Binary data toggle, *Input Binary Field* (default `data`) or *File Content*, optional Tags |
 | **Download** | ⬇️ | Download an object into a binary field | Bucket Name, File Key, *Put Output File in Field* (default `data`) |
 | **Copy** | 📄 | Copy an object, within a bucket or across buckets | Source Path, Destination Path (`/bucket/key`) |
 | **Move** | ✂️ | Copy then delete the source | Source Path, Destination Path (`/bucket/key`) |
@@ -118,8 +118,6 @@ Last checked on **2026-12-15**: the published package was installed into a clean
 
 - 🔁 **Connection settings are read once per run**, from the first input item. All items use the same region, keys and endpoint.
 - 📥 **Downloads are held in memory** before being written to the binary field, so very large files need matching memory.
-- 🏷️ **Known issues (fix planned):** the *Tags* field on Upload is not applied to the object yet, and binary uploads do not set a `Content-Type` (objects are stored as `binary/octet-stream`).
-- 🧩 If you generate workflow JSON by hand or through the API, **leave `additionalFields` out of Copy operations**. An explicit empty value makes n8n fail to load the workflow.
 
 ---
 
@@ -147,7 +145,8 @@ Releases are published to npm by GitHub Actions when `package.json` changes on `
 
 | Version | Notes |
 |---|---|
-| **0.1.8** | 🐛 Fix: declare `@aws-sdk/client-s3` and `change-case` as runtime dependencies. 0.1.7 failed to load when installed by n8n. ✅ Added tests, CI build and test gate, token check. |
+| **0.1.9** | 🐛 Fixes: Upload **Tags** are now applied to the object; binary uploads keep their **Content-Type**; Copy no longer makes n8n fail to load a workflow that stores an empty `additionalFields`; folder helper key and result typo. ✅ Added node-level tests for upload and a node-definition check. |
+| 0.1.8 | 🐛 Fix: declare `@aws-sdk/client-s3` and `change-case` as runtime dependencies. 0.1.7 failed to load when installed by n8n. ✅ Added tests, CI build and test gate, token check. |
 | 0.1.x | Custom endpoint and provider support, download and publish fixes. See the [commit history](https://github.com/cdmx-in/n8n-nodes-aws-s3-custom/commits/master). |
 
 ---
