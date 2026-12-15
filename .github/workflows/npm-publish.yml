@@ -1,7 +1,8 @@
-# This workflow will run tests using node and then publish a package to GitHub Packages when a release is created
+# Build and test on every PR; publish to npm when package.json changes on master or a release is created.
 name: Node.js Package
 
 on:
+  pull_request:
   push:
     branches:
       - master
@@ -14,22 +15,35 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
       - run: npm ci
+      - run: npm run build
+      - run: npm test
 
   publish-npm:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
           registry-url: https://registry.npmjs.org/
+      # Fail early with a readable reason instead of a cryptic E401/E404 from npm publish.
+      - name: Check npm token
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error title=NPM_TOKEN missing::Add an npm automation/granular token with publish access to @cdmx as the NPM_TOKEN repository secret."
+            exit 1
+          fi
+          npm whoami || { echo "::error title=NPM_TOKEN rejected::npm refused the NPM_TOKEN secret (expired or revoked). Create a new token and update the secret."; exit 1; }
       - run: npm ci
       - run: npm publish --access public
         env:
-          NODE_AUTH_TOKEN: ${{secrets.npm_token}}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

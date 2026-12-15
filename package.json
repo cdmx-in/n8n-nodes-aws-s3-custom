@@ -1,6 +1,6 @@
 {
   "name": "@cdmx/n8n-nodes-aws-s3-custom",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "S3 custom module.",
   "keywords": [
     "n8n-community-node-package"
@@ -22,7 +22,8 @@
     "format": "prettier nodes --write",
     "lint": "eslint nodes package.json",
     "lintfix": "eslint nodes package.json --fix",
-    "prepublishOnly": "npm run build && npm run lint -c .eslintrc.prepublish.js nodes package.json"
+    "prepublishOnly": "npm run build && npm run lint -c .eslintrc.prepublish.js nodes package.json",
+    "test": "jest"
   },
   "files": [
     "dist"
@@ -34,18 +35,22 @@
       "dist/nodes/AwsS3Custom/AwsS3Custom.node.js"
     ]
   },
-  "devDependencies": {
-    "@aws-sdk/client-cognito-identity": "^3.535.0",
+  "dependencies": {
     "@aws-sdk/client-s3": "^3.535.0",
+    "change-case": "^4.1.2"
+  },
+  "devDependencies": {
     "@types/express": "^4.17.21",
+    "@types/jest": "^29.5.12",
     "@types/request-promise-native": "~1.0.21",
     "@types/xml2js": "^0.4.14",
     "@typescript-eslint/parser": "~7.2",
     "eslint-plugin-n8n-nodes-base": "^1.16.1",
     "gulp": "^4.0.2",
-    "n8n-core": "*",
+    "jest": "^29.7.0",
     "n8n-workflow": "^1.14.1",
     "prettier": "^3.2.5",
+    "ts-jest": "^29.1.4",
     "typescript": "~5.4.2"
   }
 }
