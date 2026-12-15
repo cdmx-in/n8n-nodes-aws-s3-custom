@@ -1,6 +1,6 @@
 {
   "name": "@cdmx/n8n-nodes-aws-s3-custom",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "S3 custom module.",
   "keywords": [
     "n8n-community-node-package"

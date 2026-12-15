@@ -468,83 +468,25 @@ export class AwsS3Custom implements INodeType {
 						const bucketName = this.getNodeParameter('bucketName', i) as string;
 						const fileName = this.getNodeParameter('fileName', i) as string;
 						const isBinaryData = this.getNodeParameter('binaryData', i);
-						const additionalFields = this.getNodeParameter('additionalFields', i);
-						const tagsValues = (this.getNodeParameter('tagsUi', i) as { tagsValues?: any })
-							?.tagsValues;
-						const multipartHeaders: IDataObject = {};
-						const neededHeaders: IDataObject = {};
-						if (additionalFields.requesterPays) {
-							neededHeaders['x-amz-request-payer'] = 'requester';
-						}
-						if (additionalFields.storageClass) {
-							multipartHeaders['x-amz-storage-class'] = snakeCase(
-								additionalFields.storageClass as string,
-							).toUpperCase();
-						}
-						if (additionalFields.acl) {
-							multipartHeaders['x-amz-acl'] = paramCase(additionalFields.acl as string);
-						}
-						if (additionalFields.grantFullControl) {
-							multipartHeaders['x-amz-grant-full-control'] = '';
-						}
-						if (additionalFields.grantRead) {
-							multipartHeaders['x-amz-grant-read'] = '';
-						}
-						if (additionalFields.grantReadAcp) {
-							multipartHeaders['x-amz-grant-read-acp'] = '';
-						}
-						if (additionalFields.grantWriteAcp) {
-							multipartHeaders['x-amz-grant-write-acp'] = '';
-						}
-						if (additionalFields.lockLegalHold) {
-							multipartHeaders['x-amz-object-lock-legal-hold'] = additionalFields.lockLegalHold
-								? 'ON'
-								: 'OFF';
-						}
-						if (additionalFields.lockMode && typeof additionalFields.lockMode === 'string') {
-							multipartHeaders['x-amz-object-lock-mode'] = additionalFields.lockMode.toUpperCase();
-						}
-						if (additionalFields.lockRetainUntilDate) {
-							multipartHeaders['x-amz-object-lock-retain-until-date'] =
-								additionalFields.lockRetainUntilDate;
-						}
-						if (additionalFields.serverSideEncryption) {
-							neededHeaders['x-amz-server-side-encryption'] = additionalFields.serverSideEncryption;
-						}
-						if (additionalFields.encryptionAwsKmsKeyId) {
-							neededHeaders['x-amz-server-side-encryption-aws-kms-key-id'] =
-								additionalFields.encryptionAwsKmsKeyId;
-						}
-						if (additionalFields.serverSideEncryptionContext) {
-							neededHeaders['x-amz-server-side-encryption-context'] =
-								additionalFields.serverSideEncryptionContext;
-						}
-						if (additionalFields.serversideEncryptionCustomerAlgorithm) {
-							neededHeaders['x-amz-server-side-encryption-customer-algorithm'] =
-								additionalFields.serversideEncryptionCustomerAlgorithm;
-						}
-						if (additionalFields.serversideEncryptionCustomerKey) {
-							neededHeaders['x-amz-server-side-encryption-customer-key'] =
-								additionalFields.serversideEncryptionCustomerKey;
-						}
-						if (additionalFields.serversideEncryptionCustomerKeyMD5) {
-							neededHeaders['x-amz-server-side-encryption-customer-key-MD5'] =
-								additionalFields.serversideEncryptionCustomerKeyMD5;
-						}
-						if (tagsValues) {
-							const tags: string[] = [];
-							tagsValues.forEach((o: any) => {
-								tags.push(`${o.key}=${o.value}`);
-							});
-							multipartHeaders['x-amz-tagging'] = tags.join('&');
+						const tagsValues = (this.getNodeParameter('tagsUi', i) as {
+							tagsValues?: Array<{ key: string; value: string }>;
+						})?.tagsValues;
+						// These are SDK input names (CreateMultipartUpload), not raw HTTP header names.
+						const multipartHeaders: { [key: string]: string } = {};
+						if (tagsValues?.length) {
+							// S3 wants the tag set as a URL-encoded query string
+							multipartHeaders.Tagging = tagsValues
+								.map((t) => `${encodeURIComponent(t.key)}=${encodeURIComponent(t.value)}`)
+								.join('&');
 						}
 						try {
 							if (isBinaryData) {
 								const binaryPropertyName = this.getNodeParameter('binaryPropertyName', i);
 								const binaryPropertyData = this.helpers.assertBinaryData(i, binaryPropertyName);
 								let uploadData;
-								const multipartHeaders = {} as any;
-								multipartHeaders['Content-Type'] = binaryPropertyData.mimeType;
+								if (binaryPropertyData.mimeType) {
+									multipartHeaders.ContentType = binaryPropertyData.mimeType;
+								}
 
 								if (binaryPropertyData.id) {
 										uploadData = await this.helpers.getBinaryStream(binaryPropertyData.id, UPLOAD_CHUNK_SIZE);
@@ -573,7 +515,6 @@ export class AwsS3Custom implements INodeType {
 						} else {
 								const fileContent = this.getNodeParameter('fileContent', i) as any;
 								const body = Buffer.from(fileContent, 'utf8');
-								const multipartHeaders = {}; // Reset headers for non-binary data
 
 								// Call the upload function with non-binary data
 								await uploadStreamToS3(

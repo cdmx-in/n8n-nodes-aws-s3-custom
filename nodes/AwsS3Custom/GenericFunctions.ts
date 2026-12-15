@@ -191,7 +191,7 @@ export async function awsCreateFolder(context: any, bucketName: string, folderNa
 	}
 
 	const client = new S3Client(config);
-	const folderKey = `${bucketName}/${folderName}/`;
+	const folderKey = `${folderName}/`;
 
 	try {
 			// Check if the folder already exists
@@ -223,7 +223,7 @@ export async function awsCreateFolder(context: any, bucketName: string, folderNa
 
 	await client.send(putCommand);
 	return {
-		succees: true
+		success: true
 	}
 }
 export async function awsDeleteFolder(context: any, bucketName: string, folderName: string, accessKeyId: any, secretAccessKey: any, region: string, endpoint: string, provider: string) {
